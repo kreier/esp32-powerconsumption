@@ -1,0 +1,109 @@
+name: Build Firmware & Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32
+          arduino-cli lib install "Adafruit ST7735 and ST7789 Library" "Adafruit GFX Library"
+
+      - name: Compile T-Display S2 firmware
+        run: |
+          mkdir -p build/t-display-s2
+          arduino-cli compile \
+            --fqbn esp32:esp32:esp32s2:PSRAM=enabled \
+            --output-dir build/t-display-s2 \
+            firmware/t-display-s2/t-display-s2.ino
+
+      - name: Prepare GitHub Pages site bundle
+        run: |
+          mkdir -p site/firmware/t-display-s2
+          cp -r pages/* site/
+
+          cp build/t-display-s2/t-display-s2.ino.bootloader.bin site/firmware/t-display-s2/bootloader.bin
+          cp build/t-display-s2/t-display-s2.ino.partitions.bin site/firmware/t-display-s2/partitions.bin
+          cp build/t-display-s2/t-display-s2.ino.bin site/firmware/t-display-s2/firmware.bin
+
+          BOOT_APP0=$(find "$HOME/.arduino15/packages/esp32/hardware/esp32" -name "boot_app0.bin" | head -n 1)
+          if [ -z "$BOOT_APP0" ]; then
+            echo "boot_app0.bin not found" >&2
+            exit 1
+          fi
+          cp "$BOOT_APP0" site/firmware/t-display-s2/boot_app0.bin
+
+          SHORT_SHA="${GITHUB_SHA::7}"
+          cat > site/firmware/t-display-s2/manifest.json <<EOF
+          {
+            "name": "ESP32 Power Benchmark — T-Display S2",
+            "version": "${SHORT_SHA}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-S2",
+                "parts": [
+                  { "path": "bootloader.bin", "offset": 4096 },
+                  { "path": "partitions.bin", "offset": 32768 },
+                  { "path": "boot_app0.bin", "offset": 57344 },
+                  { "path": "firmware.bin", "offset": 65536 }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - name: Upload firmware build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: t-display-s2-firmware
+          path: site/firmware/t-display-s2/
+
+      - name: Setup Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

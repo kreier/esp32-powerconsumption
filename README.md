@@ -13,6 +13,18 @@ The project uses one Arduino sketch to run comparable workloads on different ESP
 
 The goal is to compare the power consumption of complete development boards, including their voltage regulators, USB interfaces, LEDs and other onboard components.
 
+## Repository Structure & ADRs
+
+This is an **agentic repository** documented with **Architecture Decision Records (ADRs)**:
+
+- [`AGENTS.md`](AGENTS.md) — Agent and contributor conventions, hardware pinouts, and UX rules
+- [`docs/adr/`](docs/adr/README.md) — Architecture Decision Records (`0001`–`0004`)
+- [`arduino/`](arduino/) — Standalone serial-controlled Arduino benchmark sketches
+- [`firmware/`](firmware/README.md) — Board-specific firmware targets (starting with [`firmware/t-display-s2/`](firmware/t-display-s2/t-display-s2.ino) for the LilyGO T-Display S2 / T8-S2)
+- [`pages/`](pages/index.html) — GitHub Pages site with browser-based `esptool-js` (ESP Web Tools) firmware flasher
+
+> **Web Flasher:** GitHub Actions automatically compiles the T-Display S2 firmware and publishes it to GitHub Pages for direct USB-C flashing from Chrome or Edge.
+
 ## Hardware
 
 ### Initial board: ESP32-C3 dual USB-C

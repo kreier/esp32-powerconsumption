@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Power Consumption — Web Flasher &amp; Station UI</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>ESP32 Power Consumption</h1>
+      <p>Browser-based firmware flasher (powered by <code>esptool-js</code> / ESP Web Tools) and station interface.</p>
+    </header>
+
+    <section class="card">
+      <h2>1. Flash Firmware: LilyGO T-Display S2 (T8-S2)</h2>
+      <p>
+        Target: <strong>ESP32-S2</strong> with ST7789 135&times;240 display, TF-card reader, LiPo ADC (<code>GPIO9</code> / <code>GPIO14</code>), and single-button (<code>GPIO0</code>) control.
+      </p>
+
+      <div class="flash-box">
+        <esp-web-install-button manifest="firmware/t-display-s2/manifest.json">
+          <button slot="activate" class="btn">Connect &amp; Flash T-Display S2</button>
+          <span slot="unsupported">
+            Web Serial is not supported in this browser. Use desktop Chrome or Microsoft Edge over HTTPS.
+          </span>
+          <span slot="not-allowed">
+            Web Serial requires an HTTPS connection.
+          </span>
+        </esp-web-install-button>
+      </div>
+
+      <p class="note">
+        <strong>ESP32-S2 Bootloader Tip:</strong> If the board does not enter download mode automatically, hold <code>BOOT (GPIO0)</code>, press and release <code>RST</code>, then release <code>BOOT</code> before clicking <em>Connect &amp; Flash</em>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. T-Display S2 Controls &amp; 30-Second Power Modes</h2>
+      <p>Controlled via the onboard <code>BOOT (GPIO0)</code> button:</p>
+      <ul>
+        <li><strong>Short press</strong> (300 ms debounce): Cycle through menu items.</li>
+        <li><strong>Long press</strong> (&ge; 800 ms): Activate the selected 30-second test (hold again to abort early).</li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Mode</th>
+            <th>Duration</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Wi-Fi On</td><td>30 s</td><td>STA mode enabled, idle, modem-sleep off</td></tr>
+          <tr><td>Wi-Fi Scan</td><td>30 s</td><td>Continuous active 2.4 GHz channel scanning</td></tr>
+          <tr><td>Light Sleep</td><td>30 s</td><td>Timer wake-up with display backlight off</td></tr>
+          <tr><td>Deep Sleep</td><td>30 s</td><td>Timer wake-up (reboots MCU on wake)</td></tr>
+          <tr><td>Display Off</td><td>30 s</td><td>Backlight and ST7789 panel powered down</td></tr>
+          <tr><td>Display On</td><td>30 s</td><td>Full-brightness white screen load</td></tr>
+          <tr><td>Low Freq (80 MHz)</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi off</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>3. Automated Test Station (Local IP API)</h2>
+      <p>
+        Planned for the 3-channel INA3221 + dual-relay + PWM load station (<a href="https://github.com/kreier/esp32-powerconsumption/blob/main/docs/adr/0003-t-display-automated-test-station.md" style="color: var(--accent);">ADR-0003</a>). Point this page to your station&apos;s local IP to inspect live telemetry or export CSV/JSON/Excel data.
+      </p>
+      <div class="station-row">
+        <input id="station-ip" type="text" placeholder="e.g. http://192.168.1.50" aria-label="Station local IP URL">
+        <button id="station-connect" class="btn btn-secondary" type="button">Check Station</button>
+      </div>
+      <div id="station-status">Not connected.</div>
+    </section>
+
+    <footer>
+      <a href="https://github.com/kreier/esp32-powerconsumption">kreier/esp32-powerconsumption</a> &middot;
+      Architecture Decision Records in <code>docs/adr/</code>
+    </footer>
+  </div>
+
+  <script>
+    const ipInput = document.getElementById("station-ip");
+    const connectBtn = document.getElementById("station-connect");
+    const statusEl = document.getElementById("station-status");
+
+    const savedIp = localStorage.getItem("esp32_station_url");
+    if (savedIp) ipInput.value = savedIp;
+
+    connectBtn.addEventListener("click", async () => {
+      const base = ipInput.value.trim().replace(/\/+$/, "");
+      if (!base) {
+        statusEl.textContent = "Please enter a station URL (e.g. http://192.168.1.50).";
+        return;
+      }
+      localStorage.setItem("esp32_station_url", base);
+      statusEl.textContent = `Querying ${base}/api/status ...`;
+      try {
+        const res = await fetch(`${base}/api/status`, { mode: "cors" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        statusEl.textContent = `Connected: ${JSON.stringify(data)}`;
+      } catch (err) {
+        statusEl.textContent = `Could not reach station (${err.message}). Note: HTTPS pages may require mixed-content allowance or local HTTP access for LAN IPs.`;
+      }
+    });
+  </script>
+</body>
+</html>
