@@ -30,6 +30,9 @@
             Web Serial requires an HTTPS connection.
           </span>
         </esp-web-install-button>
+        <a class="btn btn-secondary" href="firmware/t-display-s2/t-display-s2-merged.bin" download>Download Merged .bin (0x0)</a>
+        <a class="btn btn-secondary" href="firmware/t-display-s2/SHA256SUMS.txt">SHA256 Checksums</a>
+        <a class="btn btn-secondary" href="https://github.com/kreier/esp32-powerconsumption/releases" target="_blank" rel="noopener">GitHub Releases</a>
       </div>
 
       <p class="note">
@@ -60,6 +63,7 @@
           <tr><td>Display Off</td><td>30 s</td><td>Backlight and ST7789 panel powered down</td></tr>
           <tr><td>Display On</td><td>30 s</td><td>Full-brightness white screen load</td></tr>
           <tr><td>Low Freq (80 MHz)</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi off</td></tr>
+          <tr><td>80 MHz + Display Off</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi, backlight, and panel off</td></tr>
         </tbody>
       </table>
     </section>

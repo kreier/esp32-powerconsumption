@@ -10,12 +10,13 @@ Contributors and testers should be able to flash the latest benchmark firmware o
 ## Decision
 
 1. **CI Compilation (GitHub Actions)**:
-   - Use `.github/workflows/build-and-pages.yml` with `arduino-cli` and the official `esp32:esp32` board core to compile `firmware/t-display-s2/` on every push to `main` (and on pull requests for build verification).
-   - Export all flash partitions (`bootloader.bin`, `partitions.bin`, `boot_app0.bin`, `firmware.bin`) as build artifacts.
-2. **GitHub Pages Web Flasher**:
-   - Publish `pages/` to GitHub Pages using the official `actions/deploy-pages` workflow.
-   - Copy the compiled `.bin` files into the deployed site under `firmware/t-display-s2/` alongside a generated `manifest.json` (`chipFamily: "ESP32-S2"`).
-   - Embed **ESP Web Tools** (powered by `esptool-js` over the browser's Web Serial API) in `pages/index.html` so users can connect their board via USB-C and flash directly from Chrome or Edge over HTTPS.
+   - Use `.github/workflows/build-and-pages.yml` with **PlatformIO** (`pio run -d firmware/t-display-s2`) on every push to `main` and on pull requests.
+   - Use `.github/workflows/release-firmware.yml` (triggered on `v*` tags or manual dispatch) to publish downloadable `.bin` / `.zip` assets and `SHA256SUMS.txt` as a GitHub Release via `gh release`.
+   - All workflows use Node 24-compatible action versions (`actions/checkout@v6`, `actions/setup-python@v6`, `actions/upload-artifact@v6`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v5`).
+2. **GitHub Pages Web Flasher & Downloads**:
+   - Publish `pages/` to GitHub Pages using `actions/deploy-pages@v5`.
+   - Copy the compiled `.bin` files (including `t-display-s2-merged.bin` and `SHA256SUMS.txt`) into `firmware/t-display-s2/` alongside `manifest.json` (`chipFamily: "ESP32-S2"`).
+   - Embed **ESP Web Tools** (powered by `esptool-js` over the browser's Web Serial API) and direct binary download links in `pages/index.html`.
 
 ## Consequences
 

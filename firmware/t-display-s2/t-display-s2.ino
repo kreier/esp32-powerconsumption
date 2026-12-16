@@ -81,6 +81,7 @@ enum PowerMode {
   MODE_DISPLAY_OFF,
   MODE_DISPLAY_ON,
   MODE_LOW_FREQ,
+  MODE_LOW_FREQ_DISP_OFF,
   MODE_COUNT
 };
 
@@ -91,13 +92,14 @@ struct MenuItem {
 };
 
 static const MenuItem MENU_ITEMS[MODE_COUNT] = {
-  { MODE_WIFI_ON,     "Wi-Fi On (30s)",     "STA idle, radio active" },
-  { MODE_WIFI_SCAN,   "Wi-Fi Scan (30s)",   "Active 2.4GHz scanning" },
-  { MODE_LIGHT_SLEEP, "Light Sleep (30s)",  "Timer wake, BL off" },
-  { MODE_DEEP_SLEEP,  "Deep Sleep (30s)",   "Timer wake, reboots" },
-  { MODE_DISPLAY_OFF, "Display Off (30s)",  "Backlight & panel off" },
-  { MODE_DISPLAY_ON,  "Display On (30s)",   "Full bright test screen" },
-  { MODE_LOW_FREQ,    "Low Freq 80MHz",     "CPU 80MHz, Wi-Fi off" }
+  { MODE_WIFI_ON,           "Wi-Fi On (30s)",     "STA idle, radio active" },
+  { MODE_WIFI_SCAN,         "Wi-Fi Scan (30s)",   "Active 2.4GHz scanning" },
+  { MODE_LIGHT_SLEEP,       "Light Sleep (30s)",  "Timer wake, BL off" },
+  { MODE_DEEP_SLEEP,        "Deep Sleep (30s)",   "Timer wake, reboots" },
+  { MODE_DISPLAY_OFF,       "Display Off (30s)",  "Backlight & panel off" },
+  { MODE_DISPLAY_ON,        "Display On (30s)",   "Full bright test screen" },
+  { MODE_LOW_FREQ,          "Low Freq 80MHz",     "CPU 80MHz, Wi-Fi off" },
+  { MODE_LOW_FREQ_DISP_OFF, "80MHz + Disp Off",   "CPU 80MHz, display off" }
 };
 
 static int selectedIndex = 0;
@@ -168,8 +170,8 @@ void drawHeader(const char* subtitle) {
 void drawMenu() {
   drawHeader("Short:Next  Long:Run 30s");
 
-  const int startY = 40;
-  const int rowH = 13;
+  const int startY = 36;
+  const int rowH = 12;
   for (int i = 0; i < MODE_COUNT; i++) {
     int y = startY + i * rowH;
     bool selected = (i == selectedIndex);
@@ -355,6 +357,27 @@ void runSelectedMode() {
       snprintf(buf, sizeof(buf), "CPU: %lu MHz", static_cast<unsigned long>(getCpuFrequencyMhz()));
       waitWithAbort(TEST_DURATION_MS, item, buf);
       setCpuFrequencyMhz(defaultCpuMhz);
+      break;
+    }
+
+    case MODE_LOW_FREQ_DISP_OFF: {
+      drawRunningScreen(item, 30, "80MHz + Display OFF in 1s...");
+      delay(1000);
+      setBacklight(false);
+      tft.enableDisplay(false);
+      WiFi.mode(WIFI_OFF);
+      setCpuFrequencyMhz(80);
+      uint32_t startMs = millis();
+      while (millis() - startMs < TEST_DURATION_MS) {
+        if (digitalRead(PIN_BTN_BOOT) == LOW) {
+          delay(LONG_PRESS_MS);
+          if (digitalRead(PIN_BTN_BOOT) == LOW) break;
+        }
+        delay(50);
+      }
+      setCpuFrequencyMhz(defaultCpuMhz);
+      tft.enableDisplay(true);
+      setBacklight(true);
       break;
     }
 

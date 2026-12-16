@@ -31,7 +31,12 @@ Unlike headless serial benchmarks, a display-equipped board can operate untether
    - **Light Sleep**: Timer-based light sleep for 30 s (display backlight off).
    - **Deep Sleep**: Timer-based deep sleep for 30 s (display off, `GPIO14` released/low, wakes via timer reset).
    - **Display On / Off**: Toggle backlight/display state and hold for 30 s to measure display draw contribution.
-   - **Reduced Frequency**: Lower CPU frequency (e.g., 80 MHz vs 240 MHz) idle/active run for 30 s.
+   - **Reduced Frequency**: Lower CPU frequency (80 MHz vs 240 MHz) with Wi-Fi off for 30 s.
+   - **80 MHz + Display Off**: Combined reduced CPU frequency (80 MHz) with Wi-Fi, backlight, and ST7789 panel off for 30 s.
+
+4. **Dual Build Compatibility**:
+   - `firmware/t-display-s2/t-display-s2.ino` is directly usable in Arduino IDE / `arduino-cli`.
+   - `firmware/t-display-s2/platformio.ini` + `src/main.cpp` wrap the same source for PlatformIO builds.
 
 ## Consequences
 

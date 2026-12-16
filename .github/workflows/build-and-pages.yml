@@ -23,42 +23,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Setup Arduino CLI
-        uses: arduino/setup-arduino-cli@v2
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
 
-      - name: Install ESP32 core and libraries
-        run: |
-          arduino-cli config init --overwrite
-          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli core update-index
-          arduino-cli core install esp32:esp32
-          arduino-cli lib install "Adafruit ST7735 and ST7789 Library" "Adafruit GFX Library"
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
 
-      - name: Compile T-Display S2 firmware
-        run: |
-          mkdir -p build/t-display-s2
-          arduino-cli compile \
-            --fqbn esp32:esp32:esp32s2:PSRAM=enabled \
-            --output-dir build/t-display-s2 \
-            firmware/t-display-s2/t-display-s2.ino
+      - name: Compile T-Display S2 firmware with PlatformIO
+        run: pio run -d firmware/t-display-s2
 
       - name: Prepare GitHub Pages site bundle
         run: |
           mkdir -p site/firmware/t-display-s2
           cp -r pages/* site/
 
-          cp build/t-display-s2/t-display-s2.ino.bootloader.bin site/firmware/t-display-s2/bootloader.bin
-          cp build/t-display-s2/t-display-s2.ino.partitions.bin site/firmware/t-display-s2/partitions.bin
-          cp build/t-display-s2/t-display-s2.ino.bin site/firmware/t-display-s2/firmware.bin
+          BUILD_DIR="firmware/t-display-s2/.pio/build/lilygo-t-display-s2"
+          cp "$BUILD_DIR/bootloader.bin" site/firmware/t-display-s2/bootloader.bin
+          cp "$BUILD_DIR/partitions.bin" site/firmware/t-display-s2/partitions.bin
+          cp "$BUILD_DIR/firmware.bin" site/firmware/t-display-s2/firmware.bin
+          cp "$BUILD_DIR/firmware.factory.bin" site/firmware/t-display-s2/t-display-s2-merged.bin
 
-          BOOT_APP0=$(find "$HOME/.arduino15/packages/esp32/hardware/esp32" -name "boot_app0.bin" | head -n 1)
+          BOOT_APP0=$(find "$HOME/.platformio/packages/framework-arduinoespressif32" -name "boot_app0.bin" | head -n 1)
           if [ -z "$BOOT_APP0" ]; then
             echo "boot_app0.bin not found" >&2
             exit 1
           fi
           cp "$BOOT_APP0" site/firmware/t-display-s2/boot_app0.bin
+
+          (cd site/firmware/t-display-s2 && sha256sum *.bin > SHA256SUMS.txt)
 
           SHORT_SHA="${GITHUB_SHA::7}"
           cat > site/firmware/t-display-s2/manifest.json <<EOF
@@ -81,12 +78,12 @@ jobs:
           EOF
 
       - name: Upload firmware build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: t-display-s2-firmware
           path: site/firmware/t-display-s2/
 
-      - name: Setup Pages
+      - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
 
@@ -106,4 +103,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

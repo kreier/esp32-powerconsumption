@@ -22,6 +22,7 @@ This is an **agentic repository** documented with **Architecture Decision Record
 - [`arduino/`](arduino/) — Standalone serial-controlled Arduino benchmark sketches
 - [`firmware/`](firmware/README.md) — Board-specific firmware targets (starting with [`firmware/t-display-s2/`](firmware/t-display-s2/t-display-s2.ino) for the LilyGO T-Display S2 / T8-S2)
 - [`pages/`](pages/index.html) — GitHub Pages site with browser-based `esptool-js` (ESP Web Tools) firmware flasher
+- [`CHANGELOG.md`](CHANGELOG.md) — Release history (latest: `v1.0.0`)
 
 > **Web Flasher:** GitHub Actions automatically compiles the T-Display S2 firmware and publishes it to GitHub Pages for direct USB-C flashing from Chrome or Edge.
 
