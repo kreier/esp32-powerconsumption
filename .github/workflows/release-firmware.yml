@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install PlatformIO
-        run: pip install --upgrade platformio
+        run: pip install --upgrade platformio esptool
 
       - name: Build T-Display S2 firmware
         run: pio run -d firmware/t-display-s2
@@ -50,8 +50,7 @@ jobs:
           if [ -f "$BUILD_DIR/firmware.factory.bin" ]; then
             cp "$BUILD_DIR/firmware.factory.bin" release-assets/t-display-s2-merged.bin
           else
-            ESPTOOL=$(find "$HOME/.platformio/packages/tool-esptoolpy" -name "esptool.py" | head -n 1)
-            python3 "$ESPTOOL" --chip esp32s2 merge_bin \
+            python3 -m esptool --chip esp32s2 merge_bin \
               -o release-assets/t-display-s2-merged.bin \
               0x1000 "$BUILD_DIR/bootloader.bin" \
               0x8000 "$BUILD_DIR/partitions.bin" \
