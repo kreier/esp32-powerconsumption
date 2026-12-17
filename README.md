@@ -136,6 +136,7 @@ All current values are in mA unless otherwise specified.
 
 | Board | Processor | Flash | PSRAM | Status / Onboard LED | Status |
 |---|---|---:|---:|---|---|
+| LilyGO T-Display S2 (T8-S2) | ESP32-S2 | 4 MB | 8 MB | ST7789 135×240 TFT (`BL=33`) | Measured |
 | AI-S3 (YD-ESP32-S3) | ESP32-S3 | 16 MB | 8 MB | WS2812B RGB (GPIO 48) | Measured |
 | ESP32-C3 dual USB-C | ESP32-C3 | 4 MB | — | WS2812 RGB (GPIO 8) | Measured |
 | ESP32-C3 Super Mini | ESP32-C3 | 4 MB | — | Blue LED (GPIO 8, active low) | Planned |
@@ -144,14 +145,17 @@ All current values are in mA unless otherwise specified.
 
 ### Current consumption comparison
 
-| Test | AI-S3 (YD-ESP32-S3) | ESP32-C3 dual USB-C | C3 Super Mini | S2 Mini v1.0.0 | LOLIN S3 |
-|---|---:|---:|---:|---:|---:|
-| Idle (CPU on, Wi-Fi off) | 41 mA | 26 mA | — | — | — |
-| CPU active (100% compute) | 40 mA | 33 mA | — | — | — |
-| Wi-Fi enabled (STA idle) | 40 mA | 28 mA | — | — | — |
-| Wi-Fi scan (peak/avg) | 112 mA | 94 mA | — | — | — |
-| Light sleep | 5 mA | 9 mA | — | — | — |
-| Deep sleep | 4 mA | 9 mA | — | — | — |
+| Test | T-Display S2 (LiPo) | AI-S3 (YD-ESP32-S3) | ESP32-C3 dual USB-C | C3 Super Mini | S2 Mini v1.0.0 | LOLIN S3 |
+|---|---:|---:|---:|---:|---:|---:|
+| Idle (CPU on, Wi-Fi off) | — | 41 mA | 26 mA | — | — | — |
+| CPU active (100% compute) | — | 40 mA | 33 mA | — | — | — |
+| Wi-Fi enabled (STA idle) | 62 mA | 40 mA | 28 mA | — | — | — |
+| Wi-Fi scan (peak/avg) | 117 mA | 112 mA | 94 mA | — | — | — |
+| Display on (full screen) | 58 mA | N/A | N/A | N/A | N/A | N/A |
+| Reduced CPU (80 MHz) | 48 mA | — | — | — | — | — |
+| Display off (CPU idle) | 35 mA | N/A | N/A | N/A | N/A | N/A |
+| Light sleep | 10.6 mA | 5 mA | 9 mA | — | — | — |
+| Deep sleep | 4.95 mA | 4 mA | 9 mA | — | — | — |
 | RGB red | — | — | — | N/A | — |
 | RGB green | — | — | — | N/A | — |
 | RGB blue | — | — | — | N/A | — |
@@ -161,6 +165,13 @@ All current values are in mA unless otherwise specified.
 
 | Board | Test | Current (mA) | Supply | Notes |
 |---|---|---:|---|---|
+| LilyGO T-Display S2 | Wi-Fi scan | 117 | LiPo Battery | Active 2.4 GHz channel scan |
+| LilyGO T-Display S2 | Wi-Fi on | 62 | LiPo Battery | STA mode, disconnected |
+| LilyGO T-Display S2 | Display on | 58 | LiPo Battery | Full-brightness ST7789 screen |
+| LilyGO T-Display S2 | 80 MHz | 48 | LiPo Battery | Reduced CPU frequency, Wi-Fi off |
+| LilyGO T-Display S2 | Display off | 35 | LiPo Battery | Backlight & ST7789 panel off |
+| LilyGO T-Display S2 | Light sleep | 10.6 | LiPo Battery | Timer wake-up (30s), BL off |
+| LilyGO T-Display S2 | Deep sleep | 4.95 | LiPo Battery | Timer wake-up (30s), GPIO14 low |
 | AI-S3 (YD-ESP32-S3) | Idle | 41 | 5V (USB-C COM) | Wi-Fi off, RGB off, CH343P active |
 | AI-S3 (YD-ESP32-S3) | CPU active | 40 | 5V (USB-C COM) | Continuous arithmetic workload |
 | AI-S3 (YD-ESP32-S3) | Wi-Fi enabled | 40 | 5V (USB-C COM) | STA mode, disconnected, modem-sleep off |

@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-17",
+  "unit": "mA",
+  "boards": [
+    {
+      "id": "lilygo-t-display-s2",
+      "name": "LilyGO T-Display S2 (T8-S2)",
+      "mcu": "ESP32-S2",
+      "flash": "4 MB",
+      "psram": "8 MB",
+      "supply": "LiPo Battery (JST)",
+      "firmwareVersion": "1.0.0",
+      "notes": "ST7789 135x240 display, GPIO14 HIGH during active modes",
+      "measurements": {
+        "wifi_scan": 117,
+        "wifi_on": 62,
+        "display_on": 58,
+        "low_freq_80mhz": 48,
+        "display_off": 35,
+        "light_sleep": 10.6,
+        "deep_sleep": 4.95
+      }
+    },
+    {
+      "id": "ai-s3-yd-esp32-s3",
+      "name": "AI-S3 (YD-ESP32-S3)",
+      "mcu": "ESP32-S3",
+      "flash": "16 MB",
+      "psram": "8 MB",
+      "supply": "5V (USB-C COM)",
+      "firmwareVersion": "arduino/powerconsumption",
+      "notes": "CH343P USB-to-UART active, RGB LED off",
+      "measurements": {
+        "idle": 41,
+        "cpu_active": 40,
+        "wifi_on": 40,
+        "wifi_scan": 112,
+        "light_sleep": 5,
+        "deep_sleep": 4
+      }
+    },
+    {
+      "id": "esp32-c3-dual-usb",
+      "name": "ESP32-C3 Dual USB-C",
+      "mcu": "ESP32-C3",
+      "flash": "4 MB",
+      "psram": "—",
+      "supply": "5V (USB-C COM)",
+      "firmwareVersion": "arduino/powerconsumption",
+      "notes": "USB-to-UART bridge active, RGB LED off",
+      "measurements": {
+        "idle": 26,
+        "cpu_active": 33,
+        "wifi_on": 28,
+        "wifi_scan": 94,
+        "light_sleep": 9,
+        "deep_sleep": 9
+      }
+    }
+  ],
+  "modes": [
+    { "key": "wifi_scan", "label": "Wi-Fi Scan" },
+    { "key": "wifi_on", "label": "Wi-Fi On" },
+    { "key": "display_on", "label": "Display On" },
+    { "key": "low_freq_80mhz", "label": "80 MHz" },
+    { "key": "display_off", "label": "Display Off" },
+    { "key": "idle", "label": "Idle" },
+    { "key": "cpu_active", "label": "CPU Active" },
+    { "key": "light_sleep", "label": "Light Sleep" },
+    { "key": "deep_sleep", "label": "Deep Sleep" }
+  ]
+}

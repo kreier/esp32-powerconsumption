@@ -3,15 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ESP32 Power Consumption — Web Flasher &amp; Station UI</title>
+  <title>ESP32 Power Consumption — Web Flasher &amp; Measurements</title>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>ESP32 Power Consumption</h1>
-      <p>Browser-based firmware flasher (powered by <code>esptool-js</code> / ESP Web Tools) and station interface.</p>
+      <div>
+        <div class="header-title-row">
+          <h1>ESP32 Power Consumption</h1>
+          <span class="version-badge" id="app-version">v1.0.0</span>
+        </div>
+        <p>Browser-based firmware flasher (<code>esptool-js</code>), board power database, and station interface.</p>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn btn-secondary" type="button" aria-label="Toggle light or dark theme">Light Mode</button>
+      </div>
     </header>
 
     <section class="card">
@@ -41,35 +49,58 @@
     </section>
 
     <section class="card">
-      <h2>2. T-Display S2 Controls &amp; 30-Second Power Modes</h2>
+      <h2>2. Measured Power Database</h2>
+      <p>Recorded current consumption (in <strong>mA</strong>) across measured ESP32 boards. Source data: <a href="data/measurements.json" style="color: var(--accent);"><code>data/measurements.json</code></a>.</p>
+
+      <div class="db-controls">
+        <label for="board-select"><strong>Board Chart:</strong></label>
+        <select id="board-select"></select>
+        <span id="board-meta" style="color: var(--muted); font-size: 0.88rem;"></span>
+      </div>
+
+      <div id="board-bars" class="bar-list"></div>
+
+      <h3 style="margin: 1.5rem 0 0.6rem; font-size: 1.05rem;">Board Comparison Table (mA)</h3>
+      <div class="table-wrap">
+        <table id="measurements-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. T-Display S2 Controls &amp; 30-Second Power Modes</h2>
       <p>Controlled via the onboard <code>BOOT (GPIO0)</code> button:</p>
       <ul>
         <li><strong>Short press</strong> (300 ms debounce): Cycle through menu items.</li>
         <li><strong>Long press</strong> (&ge; 800 ms): Activate the selected 30-second test (hold again to abort early).</li>
       </ul>
-      <table>
-        <thead>
-          <tr>
-            <th>Mode</th>
-            <th>Duration</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Wi-Fi On</td><td>30 s</td><td>STA mode enabled, idle, modem-sleep off</td></tr>
-          <tr><td>Wi-Fi Scan</td><td>30 s</td><td>Continuous active 2.4 GHz channel scanning</td></tr>
-          <tr><td>Light Sleep</td><td>30 s</td><td>Timer wake-up with display backlight off</td></tr>
-          <tr><td>Deep Sleep</td><td>30 s</td><td>Timer wake-up (reboots MCU on wake)</td></tr>
-          <tr><td>Display Off</td><td>30 s</td><td>Backlight and ST7789 panel powered down</td></tr>
-          <tr><td>Display On</td><td>30 s</td><td>Full-brightness white screen load</td></tr>
-          <tr><td>Low Freq (80 MHz)</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi off</td></tr>
-          <tr><td>80 MHz + Display Off</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi, backlight, and panel off</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Duration</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Wi-Fi On</td><td>30 s</td><td>STA mode enabled, idle, modem-sleep off</td></tr>
+            <tr><td>Wi-Fi Scan</td><td>30 s</td><td>Continuous active 2.4 GHz channel scanning</td></tr>
+            <tr><td>Light Sleep</td><td>30 s</td><td>Timer wake-up with display backlight off</td></tr>
+            <tr><td>Deep Sleep</td><td>30 s</td><td>Timer wake-up (reboots MCU on wake)</td></tr>
+            <tr><td>Display Off</td><td>30 s</td><td>Backlight and ST7789 panel powered down</td></tr>
+            <tr><td>Display On</td><td>30 s</td><td>Full-brightness white screen load</td></tr>
+            <tr><td>Low Freq (80 MHz)</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi off</td></tr>
+            <tr><td>80 MHz + Display Off</td><td>30 s</td><td>Reduced CPU frequency with Wi-Fi, backlight, and panel off</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="card">
-      <h2>3. Automated Test Station (Local IP API)</h2>
+      <h2>4. Automated Test Station (Local IP API)</h2>
       <p>
         Planned for the 3-channel INA3221 + dual-relay + PWM load station (<a href="https://github.com/kreier/esp32-powerconsumption/blob/main/docs/adr/0003-t-display-automated-test-station.md" style="color: var(--accent);">ADR-0003</a>). Point this page to your station&apos;s local IP to inspect live telemetry or export CSV/JSON/Excel data.
       </p>
@@ -82,11 +113,100 @@
 
     <footer>
       <a href="https://github.com/kreier/esp32-powerconsumption">kreier/esp32-powerconsumption</a> &middot;
+      Version <span id="footer-version">v1.0.0</span> &middot;
       Architecture Decision Records in <code>docs/adr/</code>
     </footer>
   </div>
 
   <script>
+    // Theme Toggle (Light / Dark)
+    const themeToggle = document.getElementById("theme-toggle");
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+        themeToggle.textContent = "Dark Mode";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeToggle.textContent = "Light Mode";
+      }
+      localStorage.setItem("esp32_theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("esp32_theme") ||
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      applyTheme(current === "light" ? "dark" : "light");
+    });
+
+    // Measurements Database Loader
+    async function loadMeasurements() {
+      const selectEl = document.getElementById("board-select");
+      const metaEl = document.getElementById("board-meta");
+      const barsEl = document.getElementById("board-bars");
+      const tableHead = document.querySelector("#measurements-table thead");
+      const tableBody = document.querySelector("#measurements-table tbody");
+
+      try {
+        const res = await fetch("data/measurements.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const db = await res.json();
+
+        if (db.version) {
+          document.getElementById("app-version").textContent = `v${db.version}`;
+          document.getElementById("footer-version").textContent = `v${db.version}`;
+        }
+
+        // Populate board selector
+        db.boards.forEach((b, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = `${b.name} (${b.supply})`;
+          selectEl.appendChild(opt);
+        });
+
+        function renderBoardBars(boardIdx) {
+          const board = db.boards[boardIdx];
+          metaEl.textContent = `${board.mcu} · ${board.supply} · ${board.notes}`;
+          barsEl.innerHTML = "";
+          const entries = db.modes.filter(m => board.measurements[m.key] !== undefined);
+          const maxVal = Math.max(...entries.map(m => board.measurements[m.key]), 1);
+
+          entries.forEach(m => {
+            const val = board.measurements[m.key];
+            const pct = Math.max(2, Math.round((val / maxVal) * 100));
+            const row = document.createElement("div");
+            row.className = "bar-row";
+            row.innerHTML = `
+              <span>${m.label}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              <span class="num"><strong>${val} mA</strong></span>
+            `;
+            barsEl.appendChild(row);
+          });
+        }
+
+        selectEl.addEventListener("change", (e) => renderBoardBars(Number(e.target.value)));
+        renderBoardBars(0);
+
+        // Build comparison table
+        tableHead.innerHTML = `<tr><th>Test Mode</th>${db.boards.map(b => `<th class="num">${b.name}<br><small style="font-weight:400">${b.supply}</small></th>`).join("")}</tr>`;
+        tableBody.innerHTML = db.modes.map(m => {
+          const cells = db.boards.map(b => {
+            const v = b.measurements[m.key];
+            return `<td class="num">${v !== undefined ? `${v} mA` : "—"}</td>`;
+          }).join("");
+          return `<tr><td>${m.label}</td>${cells}</tr>`;
+        }).join("");
+      } catch (err) {
+        barsEl.textContent = `Failed to load measurements database (${err.message}).`;
+      }
+    }
+    loadMeasurements();
+
+    // Station IP API Checker
     const ipInput = document.getElementById("station-ip");
     const connectBtn = document.getElementById("station-connect");
     const statusEl = document.getElementById("station-status");
