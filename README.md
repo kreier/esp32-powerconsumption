@@ -2,6 +2,8 @@
 
 A collection of power-consumption measurements for ESP32 development boards.
 
+I edited this file on Sunday, December 20th, 20206.
+
 The project uses one Arduino sketch to run comparable workloads on different ESP32 families:
 
 - ESP32
