@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v6
@@ -95,6 +97,14 @@ jobs:
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
+
+      - name: Generate /api/v1/status.json
+        if: github.ref == 'refs/heads/main'
+        uses: kreier/status-api/.github/actions/generate-status@main
+        with:
+          site_dir: 'site'
+          build_type: 'python'
+          source_path: '.'
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
