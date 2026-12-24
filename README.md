@@ -1,5 +1,8 @@
 # ESP32 Power Consumption Benchmark
 
+![GitHub License](https://img.shields.io/github/license/kreier/esp32-powerconsumption)
+![GitHub Release](https://img.shields.io/github/v/release/kreier/esp32-powerconsumption)
+
 A collection of power-consumption measurements for ESP32 development boards.
 
 I edited this file on Sunday, December 20th, 20206.
